@@ -1,0 +1,8 @@
+.env
+cookies.txt
+cookies.py
+niconico-cookies.txt
+__pycache__/
+*.pyc
+.venv/
+venv/

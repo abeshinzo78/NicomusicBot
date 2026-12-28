@@ -3,10 +3,6 @@
 ニコニコ動画の単体動画・マイリスト・シリーズ・投稿者動画一覧・タグ検索結果を Discord のボイスチャンネルで再生する音楽 Bot です。
 音声ファイルを一切ダウンロードせず、yt-dlp → FFmpeg → Discord VC へのパイプラインでリアルタイムにストリーミングします。
 
-[![zread](https://img.shields.io/badge/Ask_Zread-_.svg?style=flat&color=00b0aa&labelColor=000000&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTQuOTYxNTYgMS42MDAxSDIuMjQxNTZDMS44ODgxIDEuNjAwMSAxLjYwMTU2IDEuODg2NjQgMS42MDE1NiAyLjI0MDFWNC45NjAxQzEuNjAxNTYgNS4zMTM1NiAxLjg4ODEgNS42MDAxIDIuMjQxNTYgNS42MDAxSDQuOTYxNTZDNS4zMTUwMiA1LjYwMDEgNS42MDE1NiA1LjMxMzU2IDUuNjAxNTYgNC45NjAxVjIuMjQwMUM1LjYwMTU2IDEuODg2NjQgNS4zMTUwMiAxLjYwMDEgNC45NjE1NiAxLjYwMDFaIiBmaWxsPSIjZmZmIi8%2BCjxwYXRoIGQ9Ik00Ljk2MTU2IDEwLjM5OTlIMi4yNDE1NkMxLjg4ODEgMTAuMzk5OSAxLjYwMTU2IDEwLjY4NjQgMS42MDE1NiAxMS4wMzk5VjEzLjc1OTlDMS42MDE1NiAxNC4xMTM0IDEuODg4MSAxNC4zOTk5IDIuMjQxNTYgMTQuMzk5OUg0Ljk2MTU2QzUuMzE1MDIgMTQuMzk5OSA1LjYwMTU2IDE0LjExMzQgNS42MDE1NiAxMy43NTk5VjExLjAzOTlDNS42MDE1NiAxMC42ODY0IDUuMzE1MDIgMTAuMzk5OSA0Ljk2MTU2IDEwLjM5OTlaIiBmaWxsPSIjZmZmIi8%2BCjxwYXRoIGQ9Ik0xMy43NTg0IDEuNjAwMUgxMS4wMzg0QzEwLjY4NSAxLjYwMDEgMTAuMzk4NCAxLjg4NjY0IDEwLjM5ODQgMi4yNDAxVjQuOTYwMUMxMC4zOTg0IDUuMzEzNTYgMTAuNjg1IDUuNjAwMSAxMS4wMzg0IDUuNjAwMUgxMy43NTg0QzE0LjExMTkgNS42MDAxIDE0LjM5ODQgNS4zMTM1NiAxNC4zOTg0IDQuOTYwMVYyLjI0MDFDMTQuMzk4NCAxLjg4NjY0IDE0LjExMTkgMS42MDAxIDEzLjc1ODQgMS42MDAxWiIgZmlsbD0iI2ZmZiIvPgo8cGF0aCBkPSJNNCAxMkwxMiA0TDQgMTJaIiBmaWxsPSIjZmZmIi8%2BCjxwYXRoIGQ9Ik00IDEyTDEyIDQiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4K&logoColor=ffffff)](https://zread.ai/abeshinzo78/nicomusicbot)
-
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/abeshinzo78/nicomusicbot)
-
 ---
 
 ## 目次
@@ -19,39 +15,18 @@
 
 ---
 
+## なぜ JavaScript/TypeScript ではなく Python なのか
 
-## コマンド一覧
+Discord Bot の実装には JavaScript/TypeScript（discord.js）を使うケースも多いですが、このプロジェクトでは以下の理由から Python（discord.py）を採用しています。
 
-| コマンド | 説明 | VC 必須 |
-|---|---|---|
-| `!play <URL>` | 単体動画 / マイリスト / シリーズ / 投稿者動画一覧を再生 | はい |
-| `!tag <タグ名\|URL> [件数]` | タグ検索結果をキューに追加（デフォルト 30 件、最大 100 件） | はい |
-| `!skip` | 現在の曲をスキップして次の曲を再生 | いいえ |
-| `!queue` | 再生中の曲とキューの内容を表示（先頭 10 件 + 残件数） | いいえ |
-| `!stop` | 再生停止・キュークリア・VC 切断・メモリ解放 | いいえ |
-| `!volume [0-300]` | 音量の表示 / 設定（100% 超は増幅） | いいえ |
-| `!mute` | ミュートのトグル（音量を退避して 0% に / 退避から復元） | いいえ |
+**1. yt-dlp との親和性**
+yt-dlp は Python 製のツールであり、Python から最も自然に扱えます。JavaScript から使う場合はラッパーライブラリや子プロセス経由になり、複雑さが増します。
 
-### !play の対応 URL
+**2. 低メモリ環境への適性**
+Node.js は V8 エンジンのランタイムオーバーヘッドが大きく、最低でも 200〜300MB 程度のメモリを消費します。Python は軽量な構成にすれば 100〜150MB 程度に抑えられるため、メモリ制限のある環境にも適しています。
 
-| 種別 | 入力例 |
-|---|---|
-| 単体動画 | `https://www.nicovideo.jp/watch/sm9` |
-| マイリスト | `https://www.nicovideo.jp/mylist/12345` |
-| シリーズ | `https://www.nicovideo.jp/series/12345` |
-| 投稿者の動画一覧 | `https://www.nicovideo.jp/user/12345/video` |
-| 動画 ID のみ | `sm9` / `nm1234` |
-| nico.ms 短縮 | `nico.ms/sm9` / `https://nico.ms/mylist/12345` |
-| スマートフォン URL | `https://sp.nicovideo.jp/watch/sm9` |
-
-### !tag の入力形式
-
-| 入力例 | 解釈 |
-|---|---|
-| `!tag ボーカロイド` | タグ「ボーカロイド」で検索、最新 30 件 |
-| `!tag ボーカロイド 10` | 最新 10 件に絞る |
-| `!tag https://www.nicovideo.jp/tag/ボーカロイド` | URL からタグ名を自動抽出 |
-| `!tag https://www.nicovideo.jp/tag/%E3%83%9C%E3%83%BC%E3%82%AB%E3%83%AD%E3%82%A4%E3%83%89` | URLエンコード済みでも可 |
+**3. 非同期処理の十分な対応**
+discord.py は `asyncio` ベースの非同期設計であり、音楽 Bot に必要なキュー管理・同時処理を問題なく実装できます。
 
 ---
 
@@ -74,10 +49,11 @@ Bot は **データ取得** と **音声再生** の 2 つのパイプライン�
               |
               +-------+
                       |
-!tag <タグ名>          |
+!tag <タグ名>         |
  |                    |
- +--> _search_by_tag()            ... Snapshot Search API v2
-        HTTP GET / 認証不要           (タグ完全一致, 投稿日時降順, 最大100件)
+ +--> _search_by_tag()            ... Snapshot Search API v2（認証不要）
+        HTTP GET                      (タグ完全一致, 投稿日時降順, 最大100件)
+        失敗・0件時は nvapi /v2/search/video にフォールバック
               |                   |
               +-------+-----------+
                       |
@@ -114,17 +90,18 @@ play_next()  <-- キューから 1 件 dequeue
        --> play_next() を再スケジュール (キューが空になるまでループ)
 ```
 
-
 ### 使用ライブラリ
 
 | ライブラリ | バージョン | 用途 |
 |---|---|---|
 | discord.py | >= 2.3.0 | Discord Bot フレームワーク・音声送信 |
-| yt-dlp | >= 2024.1.0 | ニコニコ動画の情報取得・音声バイト列の抽出 |
+| yt-dlp | >= 2026.12.12 | ニコニコ動画の情報取得・音声バイト列の抽出 |
 | PyNaCl | >= 1.5.0 | 音声暗号化（discord.py の Voice 機能が内部で使用） |
+| davey | >= 0.1.7, < 0.2.0 | Discord 音声接続に必要な DAVE プロトコル（0.2 系は discord.py 2.7.1 非対応） |
 | python-dotenv | >= 1.0.0 | `.env` ファイルの読み込み |
 | aiohttp | discord.py に同梱 | タグ検索 API 呼び出し・Discord API 疎通確認 |
-| FFmpeg | システム依存 | 音声のデコード・PCM 変換 |
+| pycryptodomex | >= 3.20 | ニコニコ音声 HLS（AES-128）を yt-dlp 自身で復号（プロキシ経由を維持） |
+| FFmpeg | システムまたは imageio-ffmpeg | 音声のデコード・PCM 変換（無ければ `imageio-ffmpeg` 同梱バイナリを自動使用） |
 
 ---
 
@@ -172,7 +149,16 @@ fetch_entries(url)
 
 #### ニコニコ認証
 
-`.env` に `NICONICO_USER` / `NICONICO_PASS` が設定されている場合、yt-dlp に `--username` / `--password` を渡します。これにより、ログイン必須コンテンツ（一部の限定公開動画）も再生可能になります。
+ログイン必須コンテンツを再生するには、ニコニコへログイン済みのブラウザから Netscape 形式で出力した Cookie ファイルを用意します。スクリプトと同じフォルダに `niconico-cookies.txt` という名前で置けば自動検出されます。別名・別場所の場合は `.env` の `NICONICO_COOKIES_FILE` にパスを設定してください。Cookie にはアカウントへアクセスできる情報が含まれるため、GitHub にコミットしたり第三者へ共有したりしないでください。
+
+なお、`NICONICO_USER` / `NICONICO_PASS` によるパスワードログインには対応していません。
+
+#### プロキシ環境での動作
+
+- ニコニコへ到達できる経路（直接接続 / 環境変数 `HTTPS_PROXY` 等）を初回に自動判定し、その経路を yt-dlp とタグ検索の両方に使用します（5 分間キャッシュ）。
+- 直接接続が使える環境では、環境変数のプロキシに影響されず `--proxy ""` で yt-dlp を実行します。
+- タグ検索は判定結果の経路で失敗した場合、もう一方の経路を試してから nvapi にフォールバックします。
+- ニコニコ通信で特定のプロキシを強制したい場合は `.env` に `NICONICO_PROXY=http://...` を設定してください（自動判定より優先されます）。
 
 ---
 
@@ -180,7 +166,7 @@ fetch_entries(url)
 
 yt-dlp はニコニコのタグページ（`/tag/...`）をプレイリストとして認識しません。これは yt-dlp のニコニコ対応がマイリスト・シリーズ・ユーザー動画などの「プレイリスト型 URL」に限定されているためです。
 
-そこでタグ検索には **ニコニコデータ村（Niconico Data Village）が提供する[スナップショット検索 API v2](https://site.nicovideo.jp/search-api-docs/snapshot)** を直接使用しています。
+そこでタグ検索には **ニコニコデータ村（Niconico Data Village）が提供するスナップショット検索 API v2** を直接使用しています。
 
 #### API 仕様
 
@@ -415,7 +401,7 @@ Discord API から `429 Too Many Requests` が返された場合、**指数バ�
 
 ## メモリ最適化
 
-このBotは 低スペックな機器でも安定動作させるため、以下の最適化を行っています。
+このBotは低メモリ環境でも安定動作するため、以下の最適化を行っています。
 
 | 手法 | 削減効果 | 詳細 |
 |---|---|---|
@@ -431,11 +417,13 @@ Discord API から `429 Too Many Requests` が返された場合、**指数バ�
 
 ```
 niconicomusicBOT/
-├── main.py         
-├──LICENSE          
-└── README.md       
+├── main.py           Bot 本体
+├── .env              環境変数（トークン・アカウント情報）※ Git 管理外
+├── .env.example      .env のテンプレート
+├── requirements.txt  パッケージ一覧
+├── tests/            ユニットテスト
+└── README.md         本ドキュメント
 ```
-
 
 ---
 
@@ -466,22 +454,57 @@ https://discord.com/oauth2/authorize?client_id=CLIENT_ID&scope=bot&permissions=3
 DISCORD_TOKEN=取得したBotトークン
 
 # ログイン必須コンテンツを再生する場合（省略可）
-NICONICO_USER=ニコニコのメールアドレス
-NICONICO_PASS=ニコニコのパスワード
+# Netscape 形式の Cookie ファイルを同じフォルダにアップロードする
+# niconico-cookies.txt という名前なら自動検出されるため設定不要
+# NICONICO_COOKIES_FILE=niconico-cookies.txt
+
+# ニコニコ通信でプロキシを使う場合のみ（省略可）
+# NICONICO_PROXY=http://203.0.113.1:8080
 ```
 
 ### 4. 起動
 
 `main.py` と `.env` をサーバーにアップロードして実行するだけです。
-初回起動時に `discord.py`、`yt-dlp`、`PyNaCl` を自動インストールします。
-
-> FFmpeg がサーバーにインストールされている必要があります。
+初回起動時に `discord.py`、`yt-dlp`、`PyNaCl`、`davey`、`pycryptodomex` などを自動インストールします。
+FFmpeg が PATH に無い場合は、静的バイナリ同梱の `imageio-ffmpeg` を自動インストールして使用します（初回起動時に時間がかかることがあります）。`FFMPEG_PATH` で明示指定も可能です。
+依存パッケージは `requirements.txt` から先にインストールすることもできます。PyPI のタイムアウトが出た場合は、インストールが完了するまで再実行してください。
 
 ---
 
-## LICENSE
+## コマンド一覧
 
-Unlicense license　なんで自由に改造して遊んでください。インターネットは自由な空間です。
+| コマンド | 説明 | VC 必須 |
+|---|---|---|
+| `!play <URL>` | 単体動画 / マイリスト / シリーズ / 投稿者動画一覧を再生 | はい |
+| `!tag <タグ名\|URL> [件数]` | タグ検索結果をキューに追加（デフォルト 30 件、最大 100 件） | はい |
+| `!skip` | 現在の曲をスキップして次の曲を再生 | いいえ |
+| `!queue` | 再生中の曲とキューの内容を表示（先頭 10 件 + 残件数） | いいえ |
+| `!stop` | 再生停止・キュークリア・VC 切断・メモリ解放 | いいえ |
+| `!volume [0-300]` | 音量の表示 / 設定（100% 超は増幅） | いいえ |
+| `!mute` | ミュートのトグル（音量を退避して 0% に / 退避から復元） | いいえ |
+
+### !play の対応 URL
+
+| 種別 | 入力例 |
+|---|---|
+| 単体動画 | `https://www.nicovideo.jp/watch/sm9` |
+| マイリスト | `https://www.nicovideo.jp/mylist/12345` |
+| シリーズ | `https://www.nicovideo.jp/series/12345` |
+| 投稿者の動画一覧 | `https://www.nicovideo.jp/user/12345/video` |
+| 動画 ID のみ | `sm9` / `nm1234` |
+| nico.ms 短縮 | `nico.ms/sm9` / `https://nico.ms/mylist/12345` |
+| スマートフォン URL | `https://sp.nicovideo.jp/watch/sm9` |
+
+### !tag の入力形式
+
+| 入力例 | 解釈 |
+|---|---|
+| `!tag ボーカロイド` | タグ「ボーカロイド」で検索、最新 30 件 |
+| `!tag ボーカロイド 10` | 最新 10 件に絞る |
+| `!tag https://www.nicovideo.jp/tag/ボーカロイド` | URL からタグ名を自動抽出 |
+| `!tag https://www.nicovideo.jp/tag/%E3%83%9C%E3%83%BC%E3%82%AB%E3%83%AD%E3%82%A4%E3%83%89` | URLエンコード済みでも可 |
+
+---
 
 ## 注意事項・制限事項
 
@@ -494,3 +517,6 @@ Unlicense license　なんで自由に改造して遊んでください。イン
 - ボイスチャンネルに誰もいなくなると Bot は自動で退出し、メモリを解放します
 - VC への接続に失敗した場合は、もう一度 `!play` を試してください
 - `.env` にはパスワード等が含まれるため、Git にアップロードしないよう注意してください
+- ニコニコの仕様変更に追随するため、`yt-dlp` は `pip install -U yt-dlp` で定期的に更新してください
+- プロキシ環境で `Unable to connect to proxy ... 403 Forbidden` や `Cannot connect to host ...` が出る場合は、`.env` の `NICONICO_PROXY` にニコニコへ接続できるプロキシを設定するか、直接接続できるネットワークで実行してください
+- 再生中に Bot の緑のリングは出るのに音声が聞こえない場合は、`davey` のバージョン不整合（`0.2` 系）が原因です。`davey>=0.1.7,<0.2.0` が必要で、起動時に自動で確認・入れ替えます
