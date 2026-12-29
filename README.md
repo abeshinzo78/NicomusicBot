@@ -471,18 +471,6 @@ FFmpeg が PATH に無い場合は、静的バイナリ同梱の `imageio-ffmpeg
 
 ---
 
-### MrtCloud / MWS（cloud.m-ws.cc）で起動する場合
-
-1. `main2.py`、`requirements.txt`、`.env` をアップロードする
-   - ログイン必須の動画を再生する場合は、ニコニコにログイン済みのブラウザから Netscape 形式で出力した `niconico-cookies.txt` も同じフォルダに置く。標準のファイル名なら `NICONICO_COOKIES_FILE` は設定不要。再生ログの `ニコニコ認証` でファイル指定と `user_session` の検出を確認できる。検出されてもサーバー側で失効している場合は再取得する。
-2. ファイル選択画面で `main2.py` を起動ファイルに指定する
-3. `.env` に `DISCORD_TOKEN=Botトークン` を設定する
-4. 起動する（FFmpeg が無い環境では `imageio-ffmpeg` を自動導入します）
-
-起動ログの `FFmpeg: ...` で使用中の FFmpeg を確認できます。再生できない場合は `再生ストリーム失敗 ...` のログに yt-dlp のエラー内容が出力されます。
-
-
-`main.py` は KEITO Cloud 用の監視機能を含むため、MrtCloud / MWS では外部 API に依存しない `main2.py` を使用します。
 
 ## コマンド一覧
 
