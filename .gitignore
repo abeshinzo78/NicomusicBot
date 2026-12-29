@@ -6,3 +6,17 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+.env.*
+!.env.example
+*cookies*.txt
+*cookies*.json
+*.zip
+*.log
+*.key
+*.pem
+.aws/
+.codex/
+.agents/
+.claude/
+.ruff_cache/
+config.py

@@ -161,7 +161,8 @@ def niconico_cookie_file() -> str | None:
     if configured:
         for candidate in (configured, os.path.join(_BASE_DIR, configured)):
             if os.path.isfile(candidate):
-                return candidate
+                # 再生時の yt-dlp は一時ディレクトリで起動する。
+                return os.path.abspath(candidate)
         return None
 
     # .env に未設定でも、スクリプトと同じ場所の niconico-cookies.txt を使う
@@ -333,7 +334,7 @@ def _load_niconico_cookies(path: str) -> dict[str, str]:
     try:
         with open(path, encoding="utf-8", errors="ignore") as f:
             for line in f:
-                line = line.strip()
+                line = line.strip().removeprefix("#HttpOnly_")
                 if not line or line.startswith("#"):
                     continue
                 fields = line.split("\t")
@@ -870,6 +871,16 @@ async def play_next(state: GuildState, channel: discord.TextChannel) -> None:
         play_tmpdir = tempfile.mkdtemp(prefix="niconico-play-")
         state.play_tmpdir = play_tmpdir
         try:
+            common_args = ytdlp_common_args()
+            if "--cookies" in common_args:
+                cookie_path = common_args[common_args.index("--cookies") + 1]
+                session_found = "user_session" in _load_niconico_cookies(cookie_path)
+                log.info(
+                    "ニコニコ認証: Cookie指定あり, user_session=%s",
+                    "検出" if session_found else "未検出（期限・形式を確認）",
+                )
+            else:
+                log.info("ニコニコ認証: Cookie指定なし（ファイル未検出）")
             ytdlp_proc = subprocess.Popen(
                 [
                     sys.executable,
@@ -883,7 +894,7 @@ async def play_next(state: GuildState, channel: discord.TextChannel) -> None:
                     "--no-playlist",
                     "-o",
                     "-",
-                    *ytdlp_common_args(),
+                    *common_args,
                     video_url,
                 ],
                 stdout=subprocess.PIPE,

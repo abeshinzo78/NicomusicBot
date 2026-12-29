@@ -11,8 +11,9 @@ from pathlib import Path
 from unittest import mock
 
 import main
+import main2
 
-BOT_MODULES = (main,)
+BOT_MODULES = (main, main2)
 
 
 @contextmanager
@@ -59,6 +60,19 @@ class CookieAndProxyTests(RouteCacheMixin, unittest.TestCase):
                     NICONICO_COOKIES_FILE=str(cookie)
                 ):
                     self.assertEqual(mod.niconico_auth_args(), ["--cookies", str(cookie)])
+
+    def test_relative_cookie_path_survives_playback_cwd(self):
+        for mod in BOT_MODULES:
+            with self.subTest(mod=mod.__name__), tempfile.TemporaryDirectory() as tmp:
+                cookie = Path(tmp) / "cookies.txt"
+                write_cookie_file(cookie)
+                cookie.write_text(cookie.read_text().replace(".nicovideo.jp", "#HttpOnly_.nicovideo.jp"))
+                with env_with(NICONICO_COOKIES_FILE=os.path.relpath(cookie)):
+                    args = mod.ytdlp_common_args()
+                    path = args[args.index("--cookies") + 1]
+                    self.assertTrue(os.path.isabs(path))
+                    self.assertEqual(Path(path), cookie)
+                    self.assertIn("user_session", mod._load_niconico_cookies(path))
 
     def test_auth_args_ignore_missing_configured_file(self):
         for mod in BOT_MODULES:
